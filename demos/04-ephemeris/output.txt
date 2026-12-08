@@ -1,0 +1,25 @@
+
+# Rewrite one record in a signed, hash-chained log, then relink the chain.
+$ cargo run --quiet --release --example rewrite
+Monday — root published at size 8:
+  167c4adab3871ae8cc3d8f8b43c2aa8b47f983c969d9091105233b538be80616
+
+Tuesday — record 3's verdict is rewritten and the chain relinked.
+
+  chain verifies internally:      true
+  step indices contiguous:        true
+  accepted with no prior root:    true
+  root signs cleanly:             true
+  signature:                      518379ef066ed5b3fbf27a1c6d9df06a…
+
+Nothing is broken. There is no failing check to notice, no torn
+record, no gap in the sequence. A verifier handed this log alone
+has nothing to object to, and it is a different log than the one
+those eight actions produced.
+
+Against Monday's published root:
+
+  REFUSED — the log is not an append-only extension of the root published at size 8; a record before that point was altered and the chain relinked
+
+The defence is not a better checksum. It is that somebody else
+was holding a copy before the rewrite happened.

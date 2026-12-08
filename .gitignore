@@ -1,0 +1,5 @@
+.repos/
+.DS_Store
+__pycache__/
+video/build/
+*.pyc

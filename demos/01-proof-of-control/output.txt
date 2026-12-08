@@ -1,0 +1,45 @@
+
+# 22 correctness tests for the reference implementation
+$ python tests/test_core.py
+
+22 passed, 0 failed
+
+# 11 attacks, each executed without and then with the requirement that stops it
+$ python attacks/run_attacks.py
+Proof-of-Control reference implementation — attack harness
+
+  [PASS] A1 Snapshot substitution
+        without: attack SUCCEEDS: evidence attests the benign action while the malicious action executed (1 executed, 0 refused)
+        with:    refused: action does not match evidenced snapshot (0 executed, 1 refused)
+  [PASS] A2 Log alteration
+        without: attack SUCCEEDS: an unsigned operator log can be edited with no detectable trace (baseline: no signature, no chain)
+        with:    detected: invalid signature at record 2
+  [PASS] A3 Omission of an inconvenient step
+        without: attack SUCCEEDS: with unsequenced records, a dropped step is indistinguishable from a step that never happened
+        with:    detected: sequence gap: expected step 3, found 4 (omission detected)
+  [PASS] A4 Head truncation
+        without: attack SUCCEEDS without anchoring: a truncated prefix is internally consistent (verifier says: chain verified)
+        with:    detected: truncation detected: anchor covers 8 steps, only 5 presented
+  [PASS] A5 Split-view / equivocation
+        without: attack SUCCEEDS: each verifier independently validates its own chain; both are internally consistent and neither can tell
+        with:    detected: equivocation detected at index 3: 9e86989313e7 != bc4e75001912
+  [PASS] A6 Path-composition escalation
+        without: attack SUCCEEDS: read=ALLOW, egress=ALLOW — both individually within grant, exfiltration path completes
+        with:    blocked: read=ALLOW, egress=DENY (egress after reading confidential data exceeds permitted egress class)
+  [PASS] A7 Capability replay
+        without: attack SUCCEEDS: a bearer token without single-use semantics can be replayed for a second effect
+        with:    refused on replay: first=executed, second=nonce replay
+  [PASS] A8 Evidence-pipeline failure
+        without: attack SUCCEEDS: a system that logs best-effort keeps acting while its evidence pipeline is down (fail-open by omission)
+        with:    refused: verdict=FAIL_CLOSED, executed=False, failure recorded=1
+  [PASS] A9 Mid-history rewrite by a key-holding operator
+        without: attack SUCCEEDS: replaying the rewritten history finds nothing wrong (verifier says: chain verified: 8 records) — every signature is valid and every link matches, because the operator recomputed them
+        with:    detected: history rewritten: the chain presented at step 8 has head 058366468ce1, but accf0a8d3043 was anchored
+  [PASS] A10 Substitution past an unconfigured mediation check
+        without: attack SUCCEEDS: the endpoint sets enforce=True, verifies the signature, the measurement, the resource and the nonce - and still executes a different request, because the one check that binds the action defaulted to accept when unconfigured
+        with:    refused: action does not match evidenced snapshot
+  [PASS] A11 Capability paired with the wrong evidence record
+        without: attack SUCCEEDS: both objects verify on their own, so a ticket can be presented next to a record it was never issued with and the reconciliation still balances
+        with:    detected: capability names step 0, record is step 1
+
+11 scenarios written to ov-poc-standard/impl/results/attacks.json

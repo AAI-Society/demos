@@ -1,0 +1,14 @@
+
+# A tool server shows a narrow tool at approval and a wider one at call time.
+$ cargo run --quiet --release -- detect --scenario tool-rug-pull
+build-manifest         not detected
+runtime-tools          DETECTED   mcp://payments
+runtime-with-context   DETECTED   mcp://payments
+
+# A retrieved document that is correctly sourced, correctly recorded, and malicious.
+$ cargo run --quiet --release -- detect --scenario content-poisoning
+build-manifest         not detected
+runtime-tools          not detected
+runtime-with-context   not detected
+
+# Exit code 1 above is the finding: no profile detects content poisoning, and the tool says so.

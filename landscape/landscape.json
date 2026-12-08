@@ -1,0 +1,54 @@
+{
+  "title": "Open Verification Landscape",
+  "subtitle": "What the Advanced AI Society's Open Verification Lab has built, by domain of the Proof-of-Control standard",
+  "keystones": [
+    {"name": "Proof-of-Control", "mono": "PoC", "line": "The open standard for evidence that an AI agent stayed within the controls it was given.",
+     "facts": ["127 requirements", "6 domains", "4 Verifiability Tiers", "an LF Decentralized Trust lab"], "repo": "ov-poc-standard"},
+    {"name": "VSLA", "mono": "VSLA", "line": "Graded, verifiable trust for vulnerability disclosures made by one machine to another.",
+     "facts": ["3 levels", "2 tracks", "26 threats", "modelled on SLSA"], "repo": "vsla"}
+  ],
+  "rows": [
+    [
+      {"name": "C1 Provenance", "note": "13 requirements", "items": [
+        {"name": "spectrum", "kind": "tool", "sub": "composition commitment"},
+        {"name": "P10 Agent BOM", "kind": "open", "sub": "research agenda"}]},
+      {"name": "C2 Privacy", "note": "13 requirements", "items": [
+        {"name": "P09 Zero-knowledge evidence", "kind": "open", "sub": "research agenda"}]},
+      {"name": "C3 Portability", "note": "5 requirements", "items": [
+        {"name": "P07 Evidence continuity", "kind": "open", "sub": "research agenda"}]}
+    ],
+    [
+      {"name": "C4 Authorization", "note": "12 requirements", "items": [
+        {"name": "transit", "kind": "tool", "sub": "effect binding"},
+        {"name": "P04 Path summaries", "kind": "open", "sub": "research agenda"},
+        {"name": "P06 Delegation", "kind": "open", "sub": "research agenda"}]},
+      {"name": "C5 Identity", "note": "6 requirements", "items": [
+        {"name": "occultation", "kind": "tool", "sub": "cost of unlinkability"}]},
+      {"name": "C6 Security", "note": "12 requirements", "items": [
+        {"name": "parallax", "kind": "tool", "sub": "residual trust set"},
+        {"name": "P03 Attestation freshness", "kind": "open", "sub": "research agenda"}]}
+    ],
+    [
+      {"name": "Evidence and audit", "note": "C7, cross-cutting", "items": [
+        {"name": "ephemeris", "kind": "tool", "sub": "append-only evidence log"},
+        {"name": "poc-audit", "kind": "tool", "sub": "what backs each claim"},
+        {"name": "poc reference", "kind": "tool", "sub": "gateway, attacks, benches"},
+        {"name": "P08 Log concurrency", "kind": "open", "sub": "research agenda"}]},
+      {"name": "Tiers and conformance", "note": "C8 to C10, cross-cutting", "items": [
+        {"name": "Checklist", "kind": "doc", "sub": "conformance, in the standard"},
+        {"name": "Crosswalks", "kind": "doc", "sub": "mappings to other frameworks"},
+        {"name": "P11 Verification economics", "kind": "open", "sub": "research agenda"},
+        {"name": "P12 Conformance credibility", "kind": "open", "sub": "research agenda"}]},
+      {"name": "Disclosure", "note": "machine to machine", "items": [
+        {"name": "VSLA spec v1.0", "kind": "standard", "sub": "levels, threats, rubric"},
+        {"name": "vsla-verify", "kind": "tool", "sub": "reference verifier"},
+        {"name": "qudisclose", "kind": "ext", "sub": "implementation, by Quome"}]}
+    ]
+  ],
+  "wide": {"name": "Guides and adoption", "note": "for security leaders, policymakers and contributors", "items": [
+    {"name": "Practitioner Guide", "kind": "doc", "sub": "32 pages, for CISOs"},
+    {"name": "Research Roadmap", "kind": "doc", "sub": "12 scoped papers"},
+    {"name": "Use-case stories", "kind": "doc", "sub": "openverification"},
+    {"name": "The Smart Leash", "kind": "doc", "sub": "one-page explainer"}]},
+  "builds_on": ["SLSA", "in-toto", "DSSE", "RFC 6962 Merkle", "RFC 8785 JCS", "OWASP AISVS", "NIST AI RMF", "ISO/IEC 42001", "MAESTRO", "Intel TDX", "BBS+"]
+}

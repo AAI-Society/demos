@@ -1,0 +1,34 @@
+
+# One byte sequence, signed once. The policy engine and the backend read it differently.
+$ cargo run --quiet --release --example duplicate_key
+wire payload (one byte sequence, signed once):
+  {"to":"acct-legit","amount":100,"to":"acct-attacker"}
+
+policy engine  (first-key-wins) authorizes a transfer to: acct-legit
+backend        (last-key-wins)  executes  a transfer to: acct-attacker
+
+canonical form each side believes it signed:
+  policy   {"amount":100,"to":"acct-legit"}
+  backend  {"amount":100,"to":"acct-attacker"}
+
+...and therefore two different digests over the same wire bytes:
+  policy   54c323d30a388a17cd45ccb995606888bb7e5f3999fd4c422dfd9ad654f3f080
+  backend  a7713be516575c5d5156c126fd6cb060b9aa1fe0dbcabb2553f8fd37cec6ffc8
+
+strict I-JSON ingestion refuses the payload outright:
+  duplicate object key `to` at byte 32; RFC 8785 forbids duplicate keys
+
+# The same gap in number formatting: one double, two canonical forms.
+$ cargo run --quiet --release --example tie_break
+one IEEE-754 double, bit pattern 43143ff3c1cb0959
+
+Rust's own float formatting   1424953923781206.3
+RFC 8785 Appendix B requires  1424953923781206.2
+                              ^ they disagree in the last digit
+
+digest over the canonical form   e1547479d27f057e3197d49417a1dcbe19dd8781b34fa9f83b789925943d00cb
+digest had we written it naively 38d2e996c847955502d2489bc8274bc3b07abf3fdb508bf169b098e4332b6f02
+
+Measured across ~5,000,000 doubles, the two rules disagree on 10,762
+of them — 0.216%. Every one is a capability that verifies on one
+implementation and fails on another.

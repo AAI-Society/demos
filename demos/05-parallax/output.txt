@@ -1,0 +1,18 @@
+
+# A confidential-computing deployment on Intel TDX. Who is left to trust?
+$ cargo run --quiet --release --bin parallax -- solve examples/sigma2-tdx.toml
+PRINCIPAL                          CAPABILITY                             DETECT       IMPACT
+did:web:cloud.example.com          measurement_injection_resistance       never        Soundness
+did:web:intel.com                  silicon_and_microcode_integrity        never        Soundness
+did:web:pcs.intel.com              accurate_collateral_issuance           43200s       Revocation
+did:web:rvp.example.org            golden_value_correctness               never        Soundness
+urn:qe:tdx                         quote_signing_honesty                  never        Soundness
+
+5 assumptions, 5 principals
+
+# Is a hardware enclave more verifiable than a zero-knowledge proof?
+$ cargo run --quiet --release --bin parallax -- compare examples/sigma2-tdx.toml examples/sigma4-zk.toml
+Incomparable
+
+Neither deployment is more verifiable than the other.
+No ordinal tier can rank these two.

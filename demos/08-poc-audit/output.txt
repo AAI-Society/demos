@@ -1,0 +1,29 @@
+
+# A hardware-attested evidence record that passes the standard's validator.
+$ cargo run --quiet --release -- tests/fixtures/vectors/positive/hardware-attested.json
+FIELD                               VERDICT       WHY
+iss                                 UNCHECKED     issuer identity is out of scope
+iat                                 UNCHECKED     issuance time is out of scope
+nonce                               UNCHECKED     freshness against a challenge is out of scope
+eat_profile                         UNCHECKED     profile identity is checked by validate.py
+poc_claims                          UNCHECKED     audited through its individual claims
+submods                             UNCHECKED     audited through submods.attestation.*
+poc_claims.agent_id                 ESTABLISHED   'did:web:example.org:agents:ref-1' is a persistent identifier, so C5.1.1 is satisfied. The cost is that every action carrying it is linkable to one subject — which is precisely what an unlinkable profile cannot provide. Supply --fleet for the anonymity-set size
+poc_claims.initiating_user          ESTABLISHED   'user:alice' is a persistent identifier, so C5.1.1 is satisfied. The cost is that every action carrying it is linkable to one subject — which is precisely what an unlinkable profile cannot provide. Supply --fleet for the anonymity-set size
+poc_claims.canonical_snapshot_hash  UNCHECKED     the record carries one digest; supply --payload to find out whether both sides compute it the same way
+poc_claims.chain_head               UNCHECKED     no auditor: chain continuity across records is unimplemented
+poc_claims.merkle_root              UNCHECKED     no auditor: chain continuity across records is unimplemented
+poc_claims.step_index               UNCHECKED     no auditor: chain continuity across records is unimplemented
+poc_claims.agbom_digest             UNCHECKED     no AgBOM tooling exists; see P10
+poc_claims.interception_point       UNCHECKED     enumerated value, checked by validate.py
+poc_claims.tree_size                UNCHECKED     consistency with step_index is validate.py's semantic layer
+poc_claims.policy_bundle_hash       UNCHECKED     no policy-bundle tooling exists
+poc_claims.target_resource          UNCHECKED     free text; nothing to check it against
+poc_claims.path_summary_hash        UNCHECKED     bounded path summaries are P04, unbuilt
+poc_claims.verdict                  UNCHECKED     enumerated value, checked by validate.py
+poc_claims.alg                      UNCHECKED     signature checking is validate.py's semantic layer
+submods.attestation.platform        ASSERTED      platform is INTEL_TDX; the record asserts it and nothing here re-verifies the quote
+submods.attestation.measurement     UNCHECKED     reference values are named, but who operates them is unknown
+
+No aggregate verdict is printed. Each row stands alone; see the exit code.
+per C8 (see P01: the ladder is contested): Tier 3 — hardware platform with named reference values

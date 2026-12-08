@@ -1,0 +1,44 @@
+
+# A finding claims L2. The platform re-ran the test, signed a receipt, and the finder's ledger checks out.
+$ vsla_verify finding-l2.dsse.json --receipt ... --reexec ... --ledger ... --require-anchor
+
+VSLA claimed L2, verified Finding L2 (Evidence L2 · Identity L2 · Environment L2, api-served)
+
+  evidence    E1  L1 ok  schema valid; payload canonical
+  evidence    E2  L1 ok  finder:agent:researcher-1
+  evidence    E3  L1 ok  subject[0] vs report; revision binding; time order
+  evidence    E4  L1 ok  2 models
+  evidence    E5  L1 ok  8 leaves; verify leaf matches
+  evidence    E6  L1 ok  exit 1
+  evidence    E7  L2 ok  re-execution status='matched' touchedSubject=True control=candidate-fix:passed isolati
+  identity    I1  L1 ok  finder:agent:researcher-1 valid at t_eval=2026-10-30T14:06:00+00:00; authorization=pro
+  identity    I2  L2 ok  https://cvd.example.org/mcp
+  identity    I3  L2 ok  platform:cvd.example.org; log-inclusion in log.example.org
+  identity    I4  L2 ok  ok; score 0.8799 n=11 m=3 age=138.0d (floor 0.6, n>=5, m>=2, age>=30d); 0 outcome entr
+  identity    I5  L3 no  environment check failed, so no enclave key (if N3 fails, I5 fails)
+  environment N1  L1 ok  serving modes declared
+  environment N2  L2 ok  measured first leaf vs expectation; weight attestations ok. Below L3 the digest is the
+  environment N3  L3 no  no environment
+
+# The same signed statement, with nothing but the finder's own word behind it.
+$ vsla_verify finding-l2.dsse.json
+
+VSLA claimed L2, verified Finding L1 (Evidence L1 · Identity L1 · Environment L2, api-served)
+
+  evidence    E1  L1 ok  schema valid; payload canonical
+  evidence    E2  L1 ok  finder:agent:researcher-1
+  evidence    E3  L1 ok  subject[0] vs report; revision binding; time order
+  evidence    E4  L1 ok  2 models
+  evidence    E5  L1 ok  8 leaves; verify leaf matches
+  evidence    E6  L1 ok  exit 1
+  evidence    E7  L2 no  re-execution status=None touchedSubject=None control=None:missing or failed isolation=
+  identity    I1  L1 ok  finder:agent:researcher-1 valid at t_eval=2026-12-08T20:11:04.906949+00:00; authorizat
+  identity    I2  L2 ok  https://cvd.example.org/mcp
+  identity    I3  L2 no  no receipt: not a verified receipt from the pinned platform key the statement names, w
+  identity    I4  L2 no  ledger not supplied: a self-reported summary is not evidence (VSLA-V-3)
+  identity    I5  L3 no  environment check failed, so no enclave key (if N3 fails, I5 fails)
+  environment N1  L1 ok  serving modes declared
+  environment N2  L2 ok  measured first leaf vs expectation; weight attestations ok. Below L3 the digest is the
+  environment N3  L3 no  no environment
+
+# Claimed is not verified. The receiver computes the level; the sender does not get to.
