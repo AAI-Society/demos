@@ -352,7 +352,7 @@ def main():
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
         "-i", args.music,
         "-filter_complex",
-        f"[1:a]atrim=0:{total},afade=t=in:d=1.5,afade=t=out:st={total - 4}:d=4,volume=0.85[a]",
+        f"[1:a]atrim=0:{total},afade=t=in:d=1.5,afade=t=out:st={total - 4}:d=4,volume=0.6[a]",
         "-map", "0:v", "-map", "[a]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(total), str(out),
