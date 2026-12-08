@@ -22,6 +22,10 @@
 </p>
 
 <p align="center">
+  <a href="https://aai-society.github.io/demos/"><b>Open the interactive demo site → aai-society.github.io/demos</b></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/AAI-Society/demos/releases/latest/download/aais-demo-reel.mp4">
     <img alt="Watch the three-minute demo reel" src="assets/reel-poster.png" width="820">
   </a>
@@ -161,6 +165,9 @@ git clone https://github.com/AAI-Society/demos && cd demos
 ./run-all.sh               # all eight
 ./run-all.sh 03-transit    # just one
 ```
+
+The site in [`docs/`](docs) replays the same saved output in the browser. After a fresh run, refresh its data
+with `python3 tools/build_site_data.py`.
 
 To rebuild the reel from the saved output:
 

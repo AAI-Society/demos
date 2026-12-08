@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demos · Advanced AI Society</title>
+<meta name="description" content="Working demos from the Advanced AI Society's Open Verification Lab. Every terminal on this page replays a real run of Proof-of-Control, VSLA and the research tools around them.">
+<meta property="og:title" content="Demos · Advanced AI Society">
+<meta property="og:description" content="There is no safe, responsible, or accountable AI without verifiable AI. Watch the open standards and tools work.">
+<meta property="og:image" content="https://aai-society.github.io/demos/media/reel-poster.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/advanced-ai-society-logo-mark-offwhite.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0A0A; --panel:#121212; --panel2:#181818; --line:#262626; --line2:#383632;
+  --lime:#CFFF04; --paper:#F0EDEA; --muted:#8F8A82; --dim:#5f5b55; --red:#FF6B5E; --amber:#FFBE5C;
+  --sans:"Inter",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --w:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--paper);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 28px}
+.kicker{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
+h2{font-size:clamp(32px,4.4vw,52px);font-weight:800;margin-top:14px;text-wrap:balance}
+.lede{color:var(--muted);font-size:19px;max-width:720px;margin:18px 0 0}
+section{padding:110px 0;border-top:1px solid var(--line)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:66px}
+nav .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:700;letter-spacing:.02em}
+nav .brand img{height:22px}
+nav .brand span{font-family:var(--mono);font-size:12px;color:var(--bg);background:var(--lime);padding:3px 8px;border-radius:4px;letter-spacing:.1em}
+nav .links{margin-left:auto;display:flex;gap:26px;align-items:center}
+nav .links a{text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:500;transition:color .15s}
+nav .links a:hover{color:var(--paper)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.04em;text-decoration:none;padding:13px 20px;border-radius:8px;border:1px solid var(--line2);color:var(--paper);background:transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--paper);transform:translateY(-1px)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--bg)}
+.btn.primary:hover{background:#dcff4a}
+nav .btn{padding:9px 14px;font-size:13px;color:var(--paper)}
+
+/* hero */
+.hero{position:relative;padding:96px 0 90px;border-top:0;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.45;mask-image:radial-gradient(ellipse 75% 70% at 50% 20%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 20%,#000 20%,transparent 75%)}
+.hero::after{content:"";position:absolute;left:50%;top:-340px;width:900px;height:620px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(207,255,4,.16),transparent);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero .split{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(40px,5.3vw,68px);font-weight:800;margin-top:20px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p{color:var(--muted);font-size:19.5px;margin:24px 0 0;max-width:540px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);margin-top:80px;border:1px solid var(--line);border-radius:14px;background:rgba(18,18,18,.8);overflow:hidden}
+.stats div{padding:24px 26px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stats span{display:block;margin-top:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* terminal */
+.term{background:var(--panel);border:1px solid var(--line2);border-radius:14px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(207,255,4,.04),0 0 80px -30px rgba(207,255,4,.18)}
+.term-bar{display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;background:#1b1b1b;border-bottom:1px solid var(--line)}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#45423e}
+.term-bar .title{flex:1;text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-right:40px}
+.term-bar button{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;background:none;border:1px solid var(--line2);color:var(--muted);border-radius:5px;padding:4px 9px;cursor:pointer}
+.term-bar button:hover{color:var(--paper);border-color:var(--muted)}
+.term-body{margin:0;padding:20px 22px 24px;height:var(--h,420px);overflow:auto;font-family:var(--mono);font-size:13.5px;line-height:1.62;color:#c8c5c0;white-space:pre-wrap;word-break:break-word;scrollbar-width:thin;scrollbar-color:#333 transparent}
+#hero-term .term-body{font-size:12.5px}
+.stage{min-width:0}
+.term-body .say{color:var(--muted)}
+.term-body .cmd{color:var(--paper);font-weight:600}
+.term-body .cmd::before{content:"$ ";color:var(--lime)}
+.term-body .good{color:var(--lime);font-weight:600}
+.term-body .bad{color:var(--red);font-weight:600}
+.term-body .warn{color:var(--amber);font-weight:600}
+.caret{display:inline-block;width:.6em;height:1.05em;background:var(--lime);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* reel */
+.reel{margin-top:44px;border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:#000;box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
+.reel video{width:100%;aspect-ratio:16/9}
+
+/* keystones */
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:48px}
+.key{background:var(--lime);color:var(--bg);border-radius:18px;padding:36px 36px 32px;display:flex;flex-direction:column;transition:transform .2s}
+.key:hover{transform:translateY(-4px)}
+.key .kicker{color:#3a4700}
+.key h3{font-size:clamp(34px,4vw,50px);font-weight:800;margin-top:14px}
+.key p{margin:14px 0 0;font-size:18px;font-weight:500;color:#1a1f00}
+.key ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.key li{font-family:var(--mono);font-size:12.5px;font-weight:600;border:1px solid rgba(10,10,10,.35);border-radius:999px;padding:5px 12px}
+.key .more{margin-top:auto;padding-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.key .btn{border-color:rgba(10,10,10,.5);color:var(--bg);padding:11px 16px}
+.key .btn.dark{background:var(--bg);color:var(--lime);border-color:var(--bg)}
+
+/* tiers */
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tier{padding:22px 22px 24px;border-left:1px solid var(--line);background:var(--panel)}
+.tier:first-child{border-left:0}
+.tier small{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted)}
+.tier b{display:block;font-size:19px;margin-top:6px}
+.tier span{display:block;color:var(--muted);font-size:14.5px;margin-top:6px;line-height:1.45}
+.tier.on{background:linear-gradient(180deg,rgba(207,255,4,.11),rgba(207,255,4,.02))}
+.tier.on small{color:var(--lime)}
+.tier.gate{border-left:2px solid var(--lime)}
+.tiers-note{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:12px}
+.tiers-note b{color:var(--lime);font-weight:600}
+
+/* explorer */
+.explorer{display:grid;grid-template-columns:300px 1fr;gap:26px;margin-top:48px;align-items:start}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tab{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;align-items:baseline;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:12px 14px;color:var(--paper);cursor:pointer;font-family:var(--sans);transition:background .15s,border-color .15s}
+.tab:hover{background:var(--panel)}
+.tab .n{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.tab .nm{font-family:var(--mono);font-size:15.5px;font-weight:600}
+.tab .dm{grid-column:2;font-size:12.5px;color:var(--muted)}
+.tab.key-tab .nm{font-family:var(--sans);font-weight:700;font-size:16.5px}
+.tab[aria-selected=true]{background:var(--panel2);border-color:var(--line2)}
+.tab[aria-selected=true] .n{color:var(--lime)}
+.tab[aria-selected=true] .nm{color:var(--lime)}
+.stage .head{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:18px}
+.stage .head h3{font-size:30px;font-weight:800}
+.stage .head p{margin:6px 0 0;color:var(--muted);font-size:17px}
+.stage .head .dom{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);white-space:nowrap;border:1px solid rgba(207,255,4,.35);border-radius:999px;padding:5px 12px}
+.stage .cap{display:flex;gap:14px;margin-top:20px;font-size:18px;font-weight:500}
+.stage .cap::before{content:"";flex:0 0 4px;border-radius:2px;background:var(--lime)}
+.stage .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.stage .links a{font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:6px 13px;transition:color .15s,border-color .15s}
+.stage .links a:hover{color:var(--paper);border-color:var(--muted)}
+
+/* landscape */
+.land{margin-top:44px;border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:block;transition:border-color .2s}
+.land:hover{border-color:var(--muted)}
+
+/* honest */
+.honest{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:44px}
+.honest div{border:1px solid var(--line);border-radius:14px;padding:24px 26px;background:var(--panel)}
+.honest b{display:block;font-size:18px;margin-bottom:6px}
+.honest span{color:var(--muted);font-size:15.5px}
+.honest code,.run code{font-family:var(--mono);font-size:.9em;color:var(--paper)}
+
+/* run */
+.run pre{margin:28px 0 0;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:22px 24px;font-family:var(--mono);font-size:14.5px;line-height:1.7;overflow:auto;color:var(--paper)}
+.run pre .c{color:var(--dim)}
+.run pre .p{color:var(--lime)}
+
+/* support */
+.support{background:radial-gradient(ellipse 60% 80% at 50% 110%,rgba(207,255,4,.13),transparent)}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.way{border:1px solid var(--line2);border-radius:14px;padding:28px;background:var(--panel);text-decoration:none;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.way:hover{border-color:var(--lime);transform:translateY(-3px)}
+.way small{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+.way b{font-size:22px;margin-top:10px;line-height:1.2}
+.way span{color:var(--muted);font-size:15.5px;margin-top:10px}
+.way i{font-style:normal;font-family:var(--mono);font-size:13px;margin-top:auto;padding-top:22px;color:var(--paper)}
+footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--dim);font-size:13.5px}
+footer .wrap{display:flex;gap:40px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+footer img{height:18px;opacity:.75;margin-bottom:14px}
+footer p{margin:0;max-width:640px}
+footer a{color:var(--muted)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:980px){
+  .hero .split{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div{border-left:0;border-top:1px solid var(--line)}
+  .keys,.honest,.ways{grid-template-columns:1fr}
+  .tiers{grid-template-columns:1fr 1fr}
+  .explorer{grid-template-columns:1fr}
+  .tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .tab{flex:0 0 auto}
+  .tab .dm{display:none}
+  nav .links a:not(.btn){display:none}
+  section{padding:76px 0}
+  .stage .head{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:560px){
+  nav .brand img{height:15px}
+  nav .wrap{gap:12px;padding:0 18px}
+  .wrap{padding:0 20px}
+  .term-body{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .caret{animation:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="https://advancedaisociety.org" aria-label="Advanced AI Society">
+      <img src="media/advanced-ai-society-logo-offwhite.svg" alt="Advanced AI Society"><span>DEMOS</span>
+    </a>
+    <div class="links">
+      <a href="#keystones">Keystones</a>
+      <a href="#demos">Demos</a>
+      <a href="#landscape">Landscape</a>
+      <a href="#support">Support</a>
+      <a class="btn" href="https://github.com/AAI-Society/demos">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Open Verification Lab / Demos</div>
+      <h1>There is no safe, responsible, or accountable AI without <em>verifiable AI.</em></h1>
+      <p>AI agents now act and authorize each other beyond human oversight. These are the open standards and tools that let anyone check what an agent did. Every terminal on this page replays a real run.</p>
+      <div class="cta">
+        <a class="btn primary" href="#reel">▶ Watch the reel</a>
+        <a class="btn" href="#demos">Explore the demos</a>
+      </div>
+    </div>
+    <div class="term" id="hero-term" style="--h:400px;min-width:0">
+      <div class="term-bar"><i></i><i></i><i></i><span class="title">transit</span></div>
+      <pre class="term-body" aria-label="Recorded output of the transit demo"></pre>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div><b>127</b><span>verifiable requirements</span></div>
+      <div><b>6</b><span>verification domains</span></div>
+      <div><b>4</b><span>Verifiability Tiers</span></div>
+      <div><b>8</b><span>runnable demos</span></div>
+      <div><b>12</b><span>papers on the research agenda</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="reel">
+  <div class="wrap reveal">
+    <div class="kicker">Three minutes</div>
+    <h2>Watch all eight demos.</h2>
+    <p class="lede">The reel is built from the saved output of each run. Nothing in a terminal was typed in by hand.</p>
+    <div class="reel">
+      <video controls preload="none" poster="media/reel-poster.png">
+        <source src="media/reel.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="keystones">
+  <div class="wrap reveal">
+    <div class="kicker">Keystone projects</div>
+    <h2>Two standards the rest is built around.</h2>
+    <div class="keys">
+      <div class="key">
+        <div class="kicker">Keystone 01 / The standard</div>
+        <h3>Proof-of-Control</h3>
+        <p>The open standard for evidence that an AI agent stayed within the controls it was given.</p>
+        <ul><li>127 requirements</li><li>6 domains</li><li>4 Verifiability Tiers</li><li>an LF Decentralized Trust lab</li></ul>
+        <div class="more">
+          <a class="btn dark" href="#demos" data-open="01-proof-of-control">See it run</a>
+          <a class="btn" href="https://github.com/AAI-Society/ov-poc-standard">Read the standard</a>
+        </div>
+      </div>
+      <div class="key">
+        <div class="kicker">Keystone 02 / Disclosure</div>
+        <h3>VSLA</h3>
+        <p>Graded, verifiable trust for vulnerability disclosures made by one machine to another.</p>
+        <ul><li>3 levels</li><li>2 tracks</li><li>26 threats</li><li>modelled on SLSA</li></ul>
+        <div class="more">
+          <a class="btn dark" href="#demos" data-open="02-vsla">See it run</a>
+          <a class="btn" href="https://github.com/AAI-Society/vsla">Read the spec</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tiers" aria-label="The four Verifiability Tiers">
+      <div class="tier"><small>TIER 1</small><b>Assertion</b><span>The operator's word. Its own record is the only evidence.</span></div>
+      <div class="tier"><small>TIER 2</small><b>Attestation</b><span>A third party inspects the evidence and vouches for it.</span></div>
+      <div class="tier on gate"><small>TIER 3 · PROOF-OF-CONTROL</small><b>Trust-minimized</b><span>Each action carries a tamper-evident record anyone can openly verify.</span></div>
+      <div class="tier on"><small>TIER 4 · PROOF-OF-CONTROL</small><b>Self-enforcing</b><span>No evidence, no action. If the conditions do not hold, the action cannot run.</span></div>
+    </div>
+    <p class="tiers-note">The line falls between Tiers 2 and 3. Below it you take a party's word. <b>Above it you take no party's word.</b></p>
+  </div>
+</section>
+
+<section id="demos">
+  <div class="wrap reveal">
+    <div class="kicker">The demos</div>
+    <h2>Pick one and watch it run.</h2>
+    <p class="lede">Each replays the output saved from a real run of the project's own code. Several end in a negative result on purpose: those are findings, and they feed back into the standard.</p>
+    <div class="explorer">
+      <div class="tabs" role="tablist" aria-label="Demos"></div>
+      <div class="stage">
+        <div class="head">
+          <div><h3 id="d-name"></h3><p id="d-tag"></p></div>
+          <span class="dom" id="d-dom"></span>
+        </div>
+        <div class="term" id="demo-term" style="--h:480px">
+          <div class="term-bar"><i></i><i></i><i></i><span class="title" id="d-title"></span>
+            <button type="button" id="d-replay">REPLAY</button><button type="button" id="d-skip">SKIP TO END</button></div>
+          <pre class="term-body" aria-live="off"></pre>
+        </div>
+        <div class="cap" id="d-cap"></div>
+        <div class="links" id="d-links"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="landscape">
+  <div class="wrap reveal">
+    <div class="kicker">The landscape</div>
+    <h2>Everything the Lab has published, by domain.</h2>
+    <p class="lede">Dashed tiles are open research questions: scoped, and waiting for people and funding.</p>
+    <a class="land" href="media/landscape.svg" target="_blank" rel="noopener"><img src="media/landscape.svg" alt="Open Verification Landscape: the Society's standards, tools, guides and open research questions, grouped by the six domains of the Proof-of-Control standard"></a>
+  </div>
+</section>
+
+<section id="honest">
+  <div class="wrap reveal">
+    <div class="kicker">Read this before you believe us</div>
+    <h2>What these demos are, and are not.</h2>
+    <div class="honest">
+      <div><b>Proof-of-Control is a working draft.</b><span>Version 0.1. The reference implementation's protocol and every check in it are real; the hardware enclave is modelled in software.</span></div>
+      <div><b>VSLA level 3 is not yet reachable.</b><span>It is specified, but no hardware adapter is implemented. The demo shows levels 1 and 2.</span></div>
+      <div><b>The research tools measure. Most do not enforce.</b><span><code>parallax</code> computes over a deployment you describe. <code>occultation</code> measures the cost of unlinkability and provides none. <code>poc-audit</code> signs nothing.</span></div>
+      <div><b>The data is example data.</b><span>Keys, fleets, accounts and domains such as <code>example.org</code> are fixtures that ship with each project.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="run" class="run">
+  <div class="wrap reveal">
+    <div class="kicker">Do not take our word for it</div>
+    <h2>Run them yourself.</h2>
+    <p class="lede">You need <code>git</code>, Python 3.11 or newer, and a Rust toolchain. The first run clones and builds each project, which takes a few minutes.</p>
+<pre><span class="p">$</span> git clone https://github.com/AAI-Society/demos &amp;&amp; cd demos
+<span class="p">$</span> ./run-all.sh               <span class="c"># all eight</span>
+<span class="p">$</span> ./run-all.sh 03-transit    <span class="c"># just one</span></pre>
+  </div>
+</section>
+
+<section id="support" class="support">
+  <div class="wrap reveal">
+    <div class="kicker">Support the work</div>
+    <h2>The power to verify what AI does should belong to everyone.</h2>
+    <p class="lede">That is our mission. The Open Verification Lab builds this as open, public-goods infrastructure no single vendor owns.</p>
+    <div class="ways">
+      <a class="way" href="https://advancedaisociety.org/briefing"><small>Funders and partners</small><b>Request a briefing</b><span>See where the research agenda stands and what the open questions need.</span><i>advancedaisociety.org/briefing →</i></a>
+      <a class="way" href="https://advancedaisociety.org/consortium#membership"><small>Organizations</small><b>Join the Verifiable AI Consortium</b><span>For the companies that build verifiable AI and the enterprises and insurers that rely on it.</span><i>advancedaisociety.org/consortium →</i></a>
+      <a class="way" href="https://advancedaisociety.org/proof-of-control#founding-contributors"><small>Individuals</small><b>Become a Founding Contributor</b><span>Help write Proof-of-Control. There is no cost to join.</span><i>advancedaisociety.org/proof-of-control →</i></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <img src="media/advanced-ai-society-logo-offwhite.svg" alt="Advanced AI Society">
+      <p>The Open Verification Lab and the Verifiable AI Policy Institute are programs of the Verifiable AI Foundation, a 501(c)(3) organization. The Verifiable AI Consortium is run by Advanced AI Society for Verifiability, a 501(c)(6) industry association.</p>
+    </div>
+    <p><a href="https://advancedaisociety.org">advancedaisociety.org</a> · <a href="https://github.com/AAI-Society">GitHub</a> · <a href="https://advancedaisociety.org/contact">Contact</a></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const RULES = [
+    [/SUCCEEDS|POOL EXHAUSTED|not detected|\bnever(?=\s{2,})|Incomparable|(?<=L\d )no\b/g, 'bad'],
+    [/refused|REFUSED|detected|DETECTED|blocked|\[PASS\]|ESTABLISHED|verified Finding L2|(?<=L\d )ok\b/g, 'good'],
+    [/UNCHECKED|ASSERTED|verified Finding L1/g, 'warn'],
+  ];
+  function paint(line) {
+    // collect non-overlapping matches, earliest rule wins
+    const hits = [];
+    for (const [rx, cls] of RULES) {
+      rx.lastIndex = 0; let m;
+      while ((m = rx.exec(line))) {
+        const a = m.index, b = a + m[0].length;
+        if (!hits.some(h => a < h.b && b > h.a)) hits.push({a, b, cls});
+      }
+    }
+    hits.sort((x, y) => x.a - y.a);
+    let out = '', at = 0;
+    for (const h of hits) { out += esc(line.slice(at, h.a)) + `<span class="${h.cls}">` + esc(line.slice(h.a, h.b)) + '</span>'; at = h.b; }
+    return out + esc(line.slice(at));
+  }
+
+  // A player types commands, prints output line by line, and can be cancelled.
+  function player(pre) {
+    let token = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const stick = () => { pre.scrollTop = pre.scrollHeight; };
+    function finish(lines) {
+      pre.innerHTML = lines.map(l =>
+        l.startsWith('# ') ? `<span class="say">${esc(l)}</span>` :
+        l.startsWith('$ ') ? `<span class="cmd">${esc(l.slice(2))}</span>` : paint(l)).join('\n');
+    }
+    async function play(lines, {instant = false, hold = false} = {}) {
+      const mine = ++token;
+      pre.innerHTML = '';
+      if (instant || reduce) { finish(lines); if (!hold) stick(); return; }
+      for (const line of lines) {
+        if (mine !== token) return;
+        const row = document.createElement('span');
+        pre.append(row, '\n');
+        if (line.startsWith('$ ')) {
+          row.className = 'cmd';
+          const text = line.slice(2), caret = Object.assign(document.createElement('span'), {className: 'caret'});
+          const step = Math.max(1, Math.ceil(text.length / 34));
+          for (let i = 0; i <= text.length; i += step) {
+            if (mine !== token) return;
+            row.textContent = text.slice(0, i); row.append(caret); stick();
+            await sleep(22);
+          }
+          row.textContent = text;
+          await sleep(360);
+        } else if (line.startsWith('# ')) {
+          row.className = 'say'; row.textContent = line; stick();
+          await sleep(620);
+        } else {
+          row.innerHTML = paint(line); stick();
+          await sleep(line.trim() ? 48 : 90);
+        }
+      }
+    }
+    return {play, stop: () => { token++; }};
+  }
+
+  const whenVisible = (el, fn) => {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {threshold: .25});
+    io.observe(el);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .08});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  fetch('data/demos.json').then(r => r.json()).then(demos => {
+    // hero: the first part of the transit demo
+    const transit = demos.find(d => d.id === '03-transit');
+    const cut = transit.lines.findIndex((l, i) => i > 0 && l.startsWith('# '));
+    player(document.querySelector('#hero-term pre')).play(transit.lines.slice(0, cut).filter((l, i, a) => !(i === a.length - 1 && !l.trim())));
+
+    // explorer
+    const tabs = document.querySelector('.tabs');
+    const pre = document.querySelector('#demo-term pre');
+    const p = player(pre);
+    const $ = id => document.getElementById(id);
+    let current = null, seen = false;
+
+    function show(id, autoplay = true) {
+      const d = demos.find(x => x.id === id); if (!d) return;
+      current = d;
+      tabs.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.id === id));
+      $('d-name').textContent = d.name;
+      $('d-name').style.fontFamily = d.keystone ? 'var(--sans)' : 'var(--mono)';
+      $('d-tag').textContent = d.tagline;
+      $('d-dom').textContent = d.domain;
+      $('d-title').textContent = 'demos/' + d.id;
+      $('d-cap').textContent = d.caption;
+      $('d-links').innerHTML = d.links.map(l => `<a href="${l.href}">${esc(l.label)}</a>`).join('');
+      if (autoplay) p.play(d.lines); else { p.stop(); pre.innerHTML = ''; }
+    }
+    demos.forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'tab' + (d.keystone ? ' key-tab' : ''); b.type = 'button'; b.dataset.id = d.id; b.setAttribute('role', 'tab');
+      b.innerHTML = `<span class="n">${d.num}</span><span class="nm">${esc(d.name)}</span><span class="dm">${esc(d.domain)}</span>`;
+      b.onclick = () => { seen = true; show(d.id); };
+      tabs.append(b);
+    });
+    show(demos[0].id, false);
+    whenVisible(document.getElementById('demo-term'), () => { if (!seen) { seen = true; p.play(current.lines); } });
+    $('d-replay').onclick = () => p.play(current.lines);
+    $('d-skip').onclick = () => p.play(current.lines, {instant: true});
+    document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { seen = true; show(a.dataset.open); }));
+  }).catch(() => {
+    document.querySelectorAll('.term-body').forEach(el => { el.textContent = 'The recorded output could not be loaded. See the demos folder on GitHub.'; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+[
+ {
+  "id": "01-proof-of-control",
+  "num": "01",
+  "name": "Proof-of-Control",
+  "domain": "The standard",
+  "keystone": true,
+  "tagline": "Evidence that an AI agent stayed within the controls it was given.",
+  "caption": "Eleven attacks on an agent's evidence trail. Each one succeeds without the requirement and stops with it.",
+  "lines": [
+   "# 22 correctness tests for the reference implementation",
+   "$ python tests/test_core.py",
+   "",
+   "22 passed, 0 failed",
+   "",
+   "# 11 attacks, each executed without and then with the requirement that stops it",
+   "$ python attacks/run_attacks.py",
+   "Proof-of-Control reference implementation — attack harness",
+   "",
+   "  [PASS] A1 Snapshot substitution",
+   "        without: attack SUCCEEDS: evidence attests the benign action while the malicious action executed (1 executed, 0 refused)",
+   "        with:    refused: action does not match evidenced snapshot (0 executed, 1 refused)",
+   "  [PASS] A2 Log alteration",
+   "        without: attack SUCCEEDS: an unsigned operator log can be edited with no detectable trace (baseline: no signature, no chain)",
+   "        with:    detected: invalid signature at record 2",
+   "  [PASS] A3 Omission of an inconvenient step",
+   "        without: attack SUCCEEDS: with unsequenced records, a dropped step is indistinguishable from a step that never happened",
+   "        with:    detected: sequence gap: expected step 3, found 4 (omission detected)",
+   "  [PASS] A4 Head truncation",
+   "        without: attack SUCCEEDS without anchoring: a truncated prefix is internally consistent (verifier says: chain verified)",
+   "        with:    detected: truncation detected: anchor covers 8 steps, only 5 presented",
+   "  [PASS] A5 Split-view / equivocation",
+   "        without: attack SUCCEEDS: each verifier independently validates its own chain; both are internally consistent and neither can tell",
+   "        with:    detected: equivocation detected at index 3: 9e86989313e7 != bc4e75001912",
+   "  [PASS] A6 Path-composition escalation",
+   "        without: attack SUCCEEDS: read=ALLOW, egress=ALLOW — both individually within grant, exfiltration path completes",
+   "        with:    blocked: read=ALLOW, egress=DENY (egress after reading confidential data exceeds permitted egress class)",
+   "  [PASS] A7 Capability replay",
+   "        without: attack SUCCEEDS: a bearer token without single-use semantics can be replayed for a second effect",
+   "        with:    refused on replay: first=executed, second=nonce replay",
+   "  [PASS] A8 Evidence-pipeline failure",
+   "        without: attack SUCCEEDS: a system that logs best-effort keeps acting while its evidence pipeline is down (fail-open by omission)",
+   "        with:    refused: verdict=FAIL_CLOSED, executed=False, failure recorded=1",
+   "  [PASS] A9 Mid-history rewrite by a key-holding operator",
+   "        without: attack SUCCEEDS: replaying the rewritten history finds nothing wrong (verifier says: chain verified: 8 records) — every signature is valid and every link matches, because the operator recomputed them",
+   "        with:    detected: history rewritten: the chain presented at step 8 has head 058366468ce1, but accf0a8d3043 was anchored",
+   "  [PASS] A10 Substitution past an unconfigured mediation check",
+   "        without: attack SUCCEEDS: the endpoint sets enforce=True, verifies the signature, the measurement, the resource and the nonce - and still executes a different request, because the one check that binds the action defaulted to accept when unconfigured",
+   "        with:    refused: action does not match evidenced snapshot",
+   "  [PASS] A11 Capability paired with the wrong evidence record",
+   "        without: attack SUCCEEDS: both objects verify on their own, so a ticket can be presented next to a record it was never issued with and the reconciliation still balances",
+   "        with:    detected: capability names step 0, record is step 1",
+   "",
+   "11 scenarios written to ov-poc-standard/impl/results/attacks.json"
+  ],
+  "links": [
+   {
+    "label": "Standard",
+    "href": "https://github.com/AAI-Society/ov-poc-standard"
+   },
+   {
+    "label": "Reference implementation",
+    "href": "https://github.com/AAI-Society/ov-poc-standard/tree/master/impl"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/01-proof-of-control/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/01-proof-of-control/output.txt"
+   }
+  ]
+ },
+ {
+  "id": "02-vsla",
+  "num": "02",
+  "name": "VSLA",
+  "domain": "Disclosure",
+  "keystone": true,
+  "tagline": "On what basis should one machine believe another machine's bug report?",
+  "caption": "The sender claims a level. The receiver computes one. The same signed report verifies at L2 with a platform receipt and at L1 without.",
+  "lines": [
+   "# A finding claims L2. The platform re-ran the test, signed a receipt, and the finder's ledger checks out.",
+   "$ vsla_verify finding-l2.dsse.json --receipt ... --reexec ... --ledger ... --require-anchor",
+   "",
+   "VSLA claimed L2, verified Finding L2 (Evidence L2 · Identity L2 · Environment L2, api-served)",
+   "",
+   "  evidence    E1  L1 ok  schema valid; payload canonical",
+   "  evidence    E2  L1 ok  finder:agent:researcher-1",
+   "  evidence    E3  L1 ok  subject[0] vs report; revision binding; time order",
+   "  evidence    E4  L1 ok  2 models",
+   "  evidence    E5  L1 ok  8 leaves; verify leaf matches",
+   "  evidence    E6  L1 ok  exit 1",
+   "  evidence    E7  L2 ok  re-execution status='matched' touchedSubject=True control=candidate-fix:passed isolati",
+   "  identity    I1  L1 ok  finder:agent:researcher-1 valid at t_eval=2026-10-30T14:06:00+00:00; authorization=pro",
+   "  identity    I2  L2 ok  https://cvd.example.org/mcp",
+   "  identity    I3  L2 ok  platform:cvd.example.org; log-inclusion in log.example.org",
+   "  identity    I4  L2 ok  ok; score 0.8799 n=11 m=3 age=138.0d (floor 0.6, n>=5, m>=2, age>=30d); 0 outcome entr",
+   "  identity    I5  L3 no  environment check failed, so no enclave key (if N3 fails, I5 fails)",
+   "  environment N1  L1 ok  serving modes declared",
+   "  environment N2  L2 ok  measured first leaf vs expectation; weight attestations ok. Below L3 the digest is the",
+   "  environment N3  L3 no  no environment",
+   "",
+   "# The same signed statement, with nothing but the finder's own word behind it.",
+   "$ vsla_verify finding-l2.dsse.json",
+   "",
+   "VSLA claimed L2, verified Finding L1 (Evidence L1 · Identity L1 · Environment L2, api-served)",
+   "",
+   "  evidence    E1  L1 ok  schema valid; payload canonical",
+   "  evidence    E2  L1 ok  finder:agent:researcher-1",
+   "  evidence    E3  L1 ok  subject[0] vs report; revision binding; time order",
+   "  evidence    E4  L1 ok  2 models",
+   "  evidence    E5  L1 ok  8 leaves; verify leaf matches",
+   "  evidence    E6  L1 ok  exit 1",
+   "  evidence    E7  L2 no  re-execution status=None touchedSubject=None control=None:missing or failed isolation=",
+   "  identity    I1  L1 ok  finder:agent:researcher-1 valid at t_eval=2026-12-08T20:11:04.906949+00:00; authorizat",
+   "  identity    I2  L2 ok  https://cvd.example.org/mcp",
+   "  identity    I3  L2 no  no receipt: not a verified receipt from the pinned platform key the statement names, w",
+   "  identity    I4  L2 no  ledger not supplied: a self-reported summary is not evidence (VSLA-V-3)",
+   "  identity    I5  L3 no  environment check failed, so no enclave key (if N3 fails, I5 fails)",
+   "  environment N1  L1 ok  serving modes declared",
+   "  environment N2  L2 ok  measured first leaf vs expectation; weight attestations ok. Below L3 the digest is the",
+   "  environment N3  L3 no  no environment",
+   "",
+   "# Claimed is not verified. The receiver computes the level; the sender does not get to."
+  ],
+  "links": [
+   {
+    "label": "Specification",
+    "href": "https://github.com/AAI-Society/vsla"
+   },
+   {
+    "label": "Paper",
+    "href": "https://github.com/AAI-Society/vsla/blob/main/paper/vsla.pdf"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/02-vsla/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/02-vsla/output.txt"
+   }
+  ]
+ },
+ {
+  "id": "03-transit",
+  "num": "03",
+  "name": "transit",
+  "domain": "C4 Authorization",
+  "keystone": false,
+  "tagline": "Signing the bytes is not signing the deed.",
+  "caption": "One signed request. The policy engine approves a transfer to one account; the backend pays another.",
+  "lines": [
+   "# One byte sequence, signed once. The policy engine and the backend read it differently.",
+   "$ cargo run --quiet --release --example duplicate_key",
+   "wire payload (one byte sequence, signed once):",
+   "  {\"to\":\"acct-legit\",\"amount\":100,\"to\":\"acct-attacker\"}",
+   "",
+   "policy engine  (first-key-wins) authorizes a transfer to: acct-legit",
+   "backend        (last-key-wins)  executes  a transfer to: acct-attacker",
+   "",
+   "canonical form each side believes it signed:",
+   "  policy   {\"amount\":100,\"to\":\"acct-legit\"}",
+   "  backend  {\"amount\":100,\"to\":\"acct-attacker\"}",
+   "",
+   "...and therefore two different digests over the same wire bytes:",
+   "  policy   54c323d30a388a17cd45ccb995606888bb7e5f3999fd4c422dfd9ad654f3f080",
+   "  backend  a7713be516575c5d5156c126fd6cb060b9aa1fe0dbcabb2553f8fd37cec6ffc8",
+   "",
+   "strict I-JSON ingestion refuses the payload outright:",
+   "  duplicate object key `to` at byte 32; RFC 8785 forbids duplicate keys",
+   "",
+   "# The same gap in number formatting: one double, two canonical forms.",
+   "$ cargo run --quiet --release --example tie_break",
+   "one IEEE-754 double, bit pattern 43143ff3c1cb0959",
+   "",
+   "Rust's own float formatting   1424953923781206.3",
+   "RFC 8785 Appendix B requires  1424953923781206.2",
+   "                              ^ they disagree in the last digit",
+   "",
+   "digest over the canonical form   e1547479d27f057e3197d49417a1dcbe19dd8781b34fa9f83b789925943d00cb",
+   "digest had we written it naively 38d2e996c847955502d2489bc8274bc3b07abf3fdb508bf169b098e4332b6f02",
+   "",
+   "Measured across ~5,000,000 doubles, the two rules disagree on 10,762",
+   "of them — 0.216%. Every one is a capability that verifies on one",
+   "implementation and fails on another."
+  ],
+  "links": [
+   {
+    "label": "Repository",
+    "href": "https://github.com/AAI-Society/transit"
+   },
+   {
+    "label": "Paper",
+    "href": "https://github.com/AAI-Society/transit/blob/main/paper/main.pdf"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/03-transit/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/03-transit/output.txt"
+   }
+  ]
+ },
+ {
+  "id": "04-ephemeris",
+  "num": "04",
+  "name": "ephemeris",
+  "domain": "Evidence and audit",
+  "keystone": false,
+  "tagline": "Internal consistency is not evidence.",
+  "caption": "A rewritten log passes every internal check. Only a root someone else already holds catches it.",
+  "lines": [
+   "# Rewrite one record in a signed, hash-chained log, then relink the chain.",
+   "$ cargo run --quiet --release --example rewrite",
+   "Monday — root published at size 8:",
+   "  167c4adab3871ae8cc3d8f8b43c2aa8b47f983c969d9091105233b538be80616",
+   "",
+   "Tuesday — record 3's verdict is rewritten and the chain relinked.",
+   "",
+   "  chain verifies internally:      true",
+   "  step indices contiguous:        true",
+   "  accepted with no prior root:    true",
+   "  root signs cleanly:             true",
+   "  signature:                      518379ef066ed5b3fbf27a1c6d9df06a…",
+   "",
+   "Nothing is broken. There is no failing check to notice, no torn",
+   "record, no gap in the sequence. A verifier handed this log alone",
+   "has nothing to object to, and it is a different log than the one",
+   "those eight actions produced.",
+   "",
+   "Against Monday's published root:",
+   "",
+   "  REFUSED — the log is not an append-only extension of the root published at size 8; a record before that point was altered and the chain relinked",
+   "",
+   "The defence is not a better checksum. It is that somebody else",
+   "was holding a copy before the rewrite happened."
+  ],
+  "links": [
+   {
+    "label": "Repository",
+    "href": "https://github.com/AAI-Society/ephemeris"
+   },
+   {
+    "label": "Paper",
+    "href": "https://github.com/AAI-Society/ephemeris/blob/main/paper/main.pdf"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/04-ephemeris/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/04-ephemeris/output.txt"
+   }
+  ]
+ },
+ {
+  "id": "05-parallax",
+  "num": "05",
+  "name": "parallax",
+  "domain": "C6 Security",
+  "keystone": false,
+  "tagline": "Which parties must you still trust, and for how long would you not know?",
+  "caption": "A hardware enclave still leaves five parties to trust. Four of them you would never catch.",
+  "lines": [
+   "# A confidential-computing deployment on Intel TDX. Who is left to trust?",
+   "$ cargo run --quiet --release --bin parallax -- solve examples/sigma2-tdx.toml",
+   "PRINCIPAL                          CAPABILITY                             DETECT       IMPACT",
+   "did:web:cloud.example.com          measurement_injection_resistance       never        Soundness",
+   "did:web:intel.com                  silicon_and_microcode_integrity        never        Soundness",
+   "did:web:pcs.intel.com              accurate_collateral_issuance           43200s       Revocation",
+   "did:web:rvp.example.org            golden_value_correctness               never        Soundness",
+   "urn:qe:tdx                         quote_signing_honesty                  never        Soundness",
+   "",
+   "5 assumptions, 5 principals",
+   "",
+   "# Is a hardware enclave more verifiable than a zero-knowledge proof?",
+   "$ cargo run --quiet --release --bin parallax -- compare examples/sigma2-tdx.toml examples/sigma4-zk.toml",
+   "Incomparable",
+   "",
+   "Neither deployment is more verifiable than the other.",
+   "No ordinal tier can rank these two."
+  ],
+  "links": [
+   {
+    "label": "Repository",
+    "href": "https://github.com/AAI-Society/parallax"
+   },
+   {
+    "label": "Paper",
+    "href": "https://github.com/AAI-Society/parallax/blob/main/paper/main.pdf"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/05-parallax/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/05-parallax/output.txt"
+   }
+  ]
+ },
+ {
+  "id": "06-occultation",
+  "num": "06",
+  "name": "occultation",
+  "domain": "C5 Identity",
+  "keystone": false,
+  "tagline": "What does unlinkability cost per action, and what breaks when it runs out?",
+  "caption": "Ordinary patch drift splits a fleet of 120 until one host is alone. Then the credential pool runs dry under load.",
+  "lines": [
+   "# 120 hosts, all patched alike: every agent hides among 120.",
+   "$ cargo run --quiet --release --bin occultation -- anonymity --fleet examples/fleet-uniform.toml",
+   "Anonymity sets for fleet `acme-prod-uniform`",
+   "",
+   "  fleet size            120",
+   "  distinct TCB configs  1",
+   "  smallest set          120",
+   "  median set            120",
+   "  largest set           120",
+   "  singletons            0",
+   "  effective set size    120.00",
+   "  entropy               0.000 bits",
+   "",
+   "  SIZE     GROUPS     TCB CONFIGURATION",
+   "  120      us-east-pool cpu_svn=0x0e microcode=0x2b000603 pce_svn=13 pcs_chain=intel-pcs-2026h1 qe_identity=v2.1 tdx_module=1.5.05",
+   "",
+   "No TCB attribute varies across this fleet, so quote collateral does not partition it.",
+   "",
+   "",
+   "# The same fleet after ordinary patch drift. The hardware quote identifies hosts before any credential is shown.",
+   "$ cargo run --quiet --release --bin occultation -- anonymity --fleet examples/fleet-drifted.toml",
+   "Anonymity sets for fleet `acme-prod-drifted`",
+   "",
+   "  fleet size            120",
+   "  distinct TCB configs  5",
+   "  smallest set          1",
+   "  median set            11",
+   "  largest set           71",
+   "  singletons            1",
+   "  effective set size    52.73",
+   "  entropy               1.470 bits",
+   "",
+   "  SIZE     GROUPS     TCB CONFIGURATION",
+   "  71       us-east-pool-patched cpu_svn=0x0e microcode=0x2b000603 pce_svn=13 pcs_chain=intel-pcs-2026h1 qe_identity=v2.1 tdx_module=1.5.05",
+   "  34       us-east-pool-pending cpu_svn=0x0e microcode=0x2b000603 pce_svn=12 pcs_chain=intel-pcs-2026h1 qe_identity=v2.1 tdx_module=1.5.05",
+   "  11       eu-west-rack-7 cpu_svn=0x0d microcode=0x2b000401 pce_svn=12 pcs_chain=intel-pcs-2025h2 qe_identity=v2.0 tdx_module=1.5.03",
+   "  3        us-east-canary cpu_svn=0x0e microcode=0x2b000701 pce_svn=13 pcs_chain=intel-pcs-2026h1 qe_identity=v2.1 tdx_module=1.5.05",
+   "  1        us-east-rebuilt-0419 cpu_svn=0x0f microcode=0x2b000701 pce_svn=14 pcs_chain=intel-pcs-2026h1 qe_identity=v2.2 tdx_module=1.5.06",
+   "",
+   "The attributes that vary across this fleet: cpu_svn, microcode, pce_svn, pcs_chain, qe_identity, tdx_module.",
+   "(Varying is not the same as partitioning: some of these may split nothing",
+   "that another attribute does not already split.)",
+   "",
+   "1 host(s) are alone on their TCB configuration. Their anonymity set is themselves,",
+   "and no credential scheme can help them: the quote collateral identifies the machine",
+   "before the credential is even presented.",
+   "",
+   "",
+   "# Unlinkable credentials are pre-computed. At agent speed the pool runs dry.",
+   "$ cargo run --quiet --release --bin occultation -- pool --burst 5000 --duration 2s --refill 700us --online 60us",
+   "refill cost   0.70 ms (given)",
+   "online cost   0.06 ms (given)",
+   "",
+   "Pre-computation pool under burst",
+   "",
+   "  burst rate           5000 presentations/s",
+   "  refill rate          1429 items/s",
+   "  requests             10000",
+   "  served from pool     89",
+   "  stalled              9911",
+   "",
+   "  POOL EXHAUSTED",
+   "",
+   "  latency p50          2455.960 ms",
+   "  latency p95          4705.460 ms",
+   "  latency p99          4905.460 ms",
+   "  latency max          4955.460 ms",
+   "  idle response        60.000 µs",
+   "  amplification        82591.0x  (peak over this 2.0s window)",
+   "  total stall          24558466.900 ms",
+   "  worst stall          4955.400 ms",
+   "",
+   "  duration-invariant figures (do not move with --duration):",
+   "  overload factor      3.50x arrivals over refill",
+   "  growth per request   8.33x idle-response added to each successive stall",
+   "  onset request        89",
+   "",
+   "  distinct blinding factors issued   10000",
+   "  blinding-factor reuse events       0",
+   "  real pool exhaustions              9913",
+   "  (stalled counts the fluid model's queue; real pool exhaustions counts the",
+   "  discrete pool's own None returns — 9911 vs 9913 here. They may differ by one at",
+   "  the drain boundary, where the fluid level can round to >= 1 while the integer",
+   "  pool is already empty; neither is wrong, they are counting different things.)",
+   "",
+   "On exhaustion there are two available behaviours. This tool stalls. It does not",
+   "reuse, and reuse is not configurable: two presentations sharing one blinding",
+   "factor are linkable on sight, and an observer of both transcripts recovers the",
+   "signature scalar and every undisclosed attribute by subtraction.",
+   "",
+   "Stalling is not free either. The amplification figure above is the size of the",
+   "timing side channel: how far a busy agent's response time departs from its idle",
+   "one, and therefore how much of its load an observer can read off latency alone.",
+   "It is the peak over the observation window and grows linearly with --duration, so",
+   "it characterises the window as much as the pool; the overload factor and growth",
+   "per request above are its duration-invariant companions and are the figures to",
+   "quote as a property of this pool rather than of this run.",
+   "",
+   "The stall does not plateau. While arrivals outrun refill the backlog grows, so",
+   "each successive request waits longer than the last and the delay tracks the",
+   "burst's duration — which is what makes it readable rather than merely costly."
+  ],
+  "links": [
+   {
+    "label": "Repository",
+    "href": "https://github.com/AAI-Society/occultation"
+   },
+   {
+    "label": "Paper",
+    "href": "https://github.com/AAI-Society/occultation/blob/main/paper/main.pdf"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/06-occultation/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/06-occultation/output.txt"
+   }
+  ]
+ },
+ {
+  "id": "07-spectrum",
+  "num": "07",
+  "name": "spectrum",
+  "domain": "C1 Provenance",
+  "keystone": false,
+  "tagline": "A digest is a change detector, not a checkable claim.",
+  "caption": "It catches a tool that changes after approval. It does not catch poisoned content, and it says so.",
+  "lines": [
+   "# A tool server shows a narrow tool at approval and a wider one at call time.",
+   "$ cargo run --quiet --release -- detect --scenario tool-rug-pull",
+   "build-manifest         not detected",
+   "runtime-tools          DETECTED   mcp://payments",
+   "runtime-with-context   DETECTED   mcp://payments",
+   "",
+   "# A retrieved document that is correctly sourced, correctly recorded, and malicious.",
+   "$ cargo run --quiet --release -- detect --scenario content-poisoning",
+   "build-manifest         not detected",
+   "runtime-tools          not detected",
+   "runtime-with-context   not detected",
+   "",
+   "# Exit code 1 above is the finding: no profile detects content poisoning, and the tool says so."
+  ],
+  "links": [
+   {
+    "label": "Repository",
+    "href": "https://github.com/AAI-Society/spectrum"
+   },
+   {
+    "label": "Paper",
+    "href": "https://github.com/AAI-Society/spectrum/blob/main/paper/main.pdf"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/07-spectrum/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/07-spectrum/output.txt"
+   }
+  ]
+ },
+ {
+  "id": "08-poc-audit",
+  "num": "08",
+  "name": "poc-audit",
+  "domain": "Evidence and audit",
+  "keystone": false,
+  "tagline": "What actually backs each claim in an evidence record.",
+  "caption": "A record that passes validation, audited field by field: 2 established, 1 asserted, the rest unchecked.",
+  "lines": [
+   "# A hardware-attested evidence record that passes the standard's validator.",
+   "$ cargo run --quiet --release -- tests/fixtures/vectors/positive/hardware-attested.json",
+   "FIELD                               VERDICT       WHY",
+   "iss                                 UNCHECKED     issuer identity is out of scope",
+   "iat                                 UNCHECKED     issuance time is out of scope",
+   "nonce                               UNCHECKED     freshness against a challenge is out of scope",
+   "eat_profile                         UNCHECKED     profile identity is checked by validate.py",
+   "poc_claims                          UNCHECKED     audited through its individual claims",
+   "submods                             UNCHECKED     audited through submods.attestation.*",
+   "poc_claims.agent_id                 ESTABLISHED   'did:web:example.org:agents:ref-1' is a persistent identifier, so C5.1.1 is satisfied. The cost is that every action carrying it is linkable to one subject — which is precisely what an unlinkable profile cannot provide. Supply --fleet for the anonymity-set size",
+   "poc_claims.initiating_user          ESTABLISHED   'user:alice' is a persistent identifier, so C5.1.1 is satisfied. The cost is that every action carrying it is linkable to one subject — which is precisely what an unlinkable profile cannot provide. Supply --fleet for the anonymity-set size",
+   "poc_claims.canonical_snapshot_hash  UNCHECKED     the record carries one digest; supply --payload to find out whether both sides compute it the same way",
+   "poc_claims.chain_head               UNCHECKED     no auditor: chain continuity across records is unimplemented",
+   "poc_claims.merkle_root              UNCHECKED     no auditor: chain continuity across records is unimplemented",
+   "poc_claims.step_index               UNCHECKED     no auditor: chain continuity across records is unimplemented",
+   "poc_claims.agbom_digest             UNCHECKED     no AgBOM tooling exists; see P10",
+   "poc_claims.interception_point       UNCHECKED     enumerated value, checked by validate.py",
+   "poc_claims.tree_size                UNCHECKED     consistency with step_index is validate.py's semantic layer",
+   "poc_claims.policy_bundle_hash       UNCHECKED     no policy-bundle tooling exists",
+   "poc_claims.target_resource          UNCHECKED     free text; nothing to check it against",
+   "poc_claims.path_summary_hash        UNCHECKED     bounded path summaries are P04, unbuilt",
+   "poc_claims.verdict                  UNCHECKED     enumerated value, checked by validate.py",
+   "poc_claims.alg                      UNCHECKED     signature checking is validate.py's semantic layer",
+   "submods.attestation.platform        ASSERTED      platform is INTEL_TDX; the record asserts it and nothing here re-verifies the quote",
+   "submods.attestation.measurement     UNCHECKED     reference values are named, but who operates them is unknown",
+   "",
+   "No aggregate verdict is printed. Each row stands alone; see the exit code.",
+   "per C8 (see P01: the ladder is contested): Tier 3 — hardware platform with named reference values"
+  ],
+  "links": [
+   {
+    "label": "Repository",
+    "href": "https://github.com/AAI-Society/poc-audit"
+   },
+   {
+    "label": "Run script",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/08-poc-audit/run.sh"
+   },
+   {
+    "label": "Full output",
+    "href": "https://github.com/AAI-Society/demos/blob/main/demos/08-poc-audit/output.txt"
+   }
+  ]
+ }
+]
