@@ -205,7 +205,7 @@ would make to the standard.
 
 - **Fund or partner with the Lab:** [request a briefing](https://advancedaisociety.org/briefing) or
   [contact us](https://advancedaisociety.org/contact)
-- **Contribute as an individual:** [become a Founding Contributor](https://advancedaisociety.org/proof-of-control#founding-contributors) to Proof-of-Control, at no cost
+- **Contribute as an individual:** [become a Founding Contributor](https://advancedaisociety.org/proof-of-control#contributors) to Proof-of-Control, at no cost
 - **Read the research agenda:** [poc-research-roadmap](https://github.com/AAI-Society/poc-research-roadmap)
 
 ## Licence
