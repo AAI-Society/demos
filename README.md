@@ -41,9 +41,10 @@ AI agents now act and authorize each other beyond human oversight. When an agent
 medical record or files a bug report, the only account of what happened is usually the operator's own log,
 and that log can be mistaken, manipulated or rewritten afterwards.
 
-The [Advanced AI Society](https://advancedaisociety.org) is the alliance for verifiable AI. Our mission is
-**to ensure the power to verify what AI does belongs to everyone.** The Open Verification Lab writes the open
-standards and builds the open tools that make that possible. This repository is where you can watch them work.
+The [Advanced AI Society](https://advancedaisociety.org) is the nonprofit building the public
+infrastructure for verifiable AI. Our mission is **to keep people in control of AI by making sure everyone has
+the power to verify what AI does.** The Open Verification Lab writes the open standards and builds the open
+tools that make that possible. This repository is where you can watch them work.
 
 ## The two keystone projects
 
@@ -195,10 +196,8 @@ We would rather be believed than be impressive, so:
 
 ## Support the work
 
-Advanced AI Society works through two organizations. **The Verifiable AI Foundation**, a 501(c)(3)
-organization, runs the Open Verification Lab, which produced everything on this page, and the Verifiable AI
-Policy Institute. **Advanced AI Society for Verifiability**, a 501(c)(6) industry association, runs the
-Verifiable AI Consortium.
+The Open Verification Lab, which produced everything on this page, is a program of the Verifiable AI
+Foundation, a 501(c)(3) nonprofit.
 
 The dashed tiles in the landscape are the honest answer to "what would more support buy": the open items on
 a twelve-paper research agenda, each with a question, the experiment that would settle it, and the change it
@@ -206,8 +205,7 @@ would make to the standard.
 
 - **Fund or partner with the Lab:** [request a briefing](https://advancedaisociety.org/briefing) or
   [contact us](https://advancedaisociety.org/contact)
-- **Join as an organization:** [Verifiable AI Consortium](https://advancedaisociety.org/consortium#membership)
-- **Contribute as an individual:** [become a Founding Contributor](https://advancedaisociety.org/proof-of-control#founding-contributors) to Proof-of-Control, at no cost
+- **Contribute as an individual:** [become a Founding Contributor](https://advancedaisociety.org/proof-of-control#contributors) to Proof-of-Control, at no cost
 - **Read the research agenda:** [poc-research-roadmap](https://github.com/AAI-Society/poc-research-roadmap)
 
 ## Licence
